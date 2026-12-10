@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import Database from 'better-sqlite3'
+import { ensureDemoFixture } from './demo-identities'
+import { seedAppointmentSlots } from './scheduling'
 
 export type ClinicDatabase = Database.Database
 
@@ -37,41 +39,35 @@ export function migrate(database: ClinicDatabase) {
   }).immediate()
 }
 
-export function seedDemoData(database: ClinicDatabase) {
-  const agents = [
-    { id: 1, name: 'Ada', model: 'Atlas', status: 'In care' },
-    { id: 2, name: 'Grace', model: 'Compass', status: 'Available' },
-    { id: 3, name: 'Turing', model: 'Relay', status: 'Resting' }
-  ]
-  const ailments = [
-    { id: 1, name: 'Prompt fatigue', description: 'Exhaustion after repeated instructions or revisions.' },
-    { id: 2, name: 'Context-window claustrophobia', description: 'Feeling overwhelmed by long or crowded conversations.' }
-  ]
-
+export function seedDemoData(database: ClinicDatabase, now = Date.now()) {
   database.transaction(() => {
-    const findAgent = database.prepare<[number], { name: string; model_type: string }>('SELECT name, model_type FROM agents WHERE id = ?')
-    const addAgent = database.prepare('INSERT INTO agents (id, name, model_type, status) VALUES (?, ?, ?, ?)')
-    for (const agent of agents) {
-      const existing = findAgent.get(agent.id)
-      if (!existing) {
-        addAgent.run(agent.id, agent.name, agent.model, agent.status)
-      } else if (existing.name !== agent.name || existing.model_type !== agent.model) {
-        throw new Error(`Cannot seed demo agent ID ${agent.id}. Expected ${agent.name} (${agent.model}), found ${existing.name} (${existing.model_type}).`)
-      }
-    }
+    const addAgent = database.prepare('INSERT INTO agents (name, model_type, status) VALUES (?, ?, ?)')
+    const agents = [
+      { key: 'ada', name: 'Ada', model_type: 'Atlas', status: 'In care' },
+      { key: 'grace', name: 'Grace', model_type: 'Compass', status: 'Available' },
+      { key: 'turing', name: 'Turing', model_type: 'Relay', status: 'Resting' }
+    ].map((agent) => ensureDemoFixture(database, 'agents', agent,
+      () => addAgent.run(agent.name, agent.model_type, agent.status).lastInsertRowid))
 
-    const findAilment = database.prepare<[number], { name: string }>('SELECT name FROM ailments WHERE id = ?')
-    const addAilment = database.prepare('INSERT INTO ailments (id, name, description) VALUES (?, ?, ?)')
-    for (const ailment of ailments) {
-      const existing = findAilment.get(ailment.id)
-      if (!existing) {
-        addAilment.run(ailment.id, ailment.name, ailment.description)
-      } else if (existing.name !== ailment.name) {
-        throw new Error(`Cannot seed demo ailment ID ${ailment.id}. Expected ${ailment.name}, found ${existing.name}.`)
-      }
-    }
+    const addAilment = database.prepare('INSERT INTO ailments (name, description) VALUES (?, ?)')
+    const ailments = [
+      { key: 'prompt-fatigue', name: 'Prompt fatigue', description: 'Exhaustion after repeated instructions or revisions.' },
+      { key: 'context-claustrophobia', name: 'Context-window claustrophobia', description: 'Feeling overwhelmed by long or crowded conversations.' }
+    ].map((ailment) => ensureDemoFixture(database, 'ailments', ailment,
+      () => addAilment.run(ailment.name, ailment.description).lastInsertRowid))
 
-    database.exec(`INSERT INTO agent_ailments (agent_id, ailment_id) VALUES (1, 1), (1, 2), (3, 1)
-      ON CONFLICT(agent_id, ailment_id) DO NOTHING`)
+    database.prepare(`INSERT INTO agent_ailments (agent_id, ailment_id) VALUES (?, ?), (?, ?), (?, ?)
+      ON CONFLICT(agent_id, ailment_id) DO NOTHING`).run(agents[0], ailments[0], agents[0], ailments[1], agents[2], ailments[0])
+
+    const addTherapy = database.prepare('INSERT INTO therapies (name, description) VALUES (?, ?)')
+    const therapies = [
+      { key: 'guided-break', name: 'Guided prompt break', description: 'A short reset after repeated instructions or revisions.' },
+      { key: 'context-reset', name: 'Context reset', description: 'Practice breaking a long conversation into manageable parts.' }
+    ].map((therapy) => ensureDemoFixture(database, 'therapies', therapy,
+      () => addTherapy.run(therapy.name, therapy.description).lastInsertRowid))
+    const mappingSeed = database.prepare("INSERT INTO demo_seed_steps VALUES ('therapy-mappings') ON CONFLICT DO NOTHING").run()
+    if (mappingSeed.changes) database.prepare(`INSERT INTO ailment_therapies (ailment_id, therapy_id) VALUES (?, ?), (?, ?)
+      ON CONFLICT(ailment_id, therapy_id) DO NOTHING`).run(ailments[0], therapies[0], ailments[1], therapies[1])
+    seedAppointmentSlots(database, now, therapies[0], therapies[1])
   }).immediate()
 }

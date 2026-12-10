@@ -5,5 +5,5 @@ type MainProps = {
 }
 
 export function Main({ children }: MainProps) {
-  return <main>{children}</main>
+  return <main id="main-content" tabindex={-1}>{children}</main>
 }

@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 function seedSnapshot() {
-  return ['agents', 'ailments', 'agent_ailments'].map((table) => database.prepare(`SELECT * FROM ${table} ORDER BY 1, 2`).all())
+  return ['agents', 'ailments', 'agent_ailments', 'demo_fixtures'].map((table) => database.prepare(`SELECT * FROM ${table} ORDER BY 1, 2`).all())
 }
 
 test('initial demo seeding creates the intended agents, ailments, and links', () => {
@@ -41,30 +41,36 @@ test('initial demo seeding creates the intended agents, ailments, and links', ()
 test('migrations and demo seeding can be repeated without changing records', () => {
   seedDemoData(database)
   const records = seedSnapshot()
+  const migrations = database.prepare('SELECT filename FROM schema_migrations ORDER BY filename').all()
 
   migrate(database)
   seedDemoData(database)
 
   expect(seedSnapshot()).toEqual(records)
-  expect(database.prepare('SELECT COUNT(*) AS count FROM schema_migrations').get().count).toBe(1)
+  expect(migrations).toContainEqual({ filename: '001-agent-profiles-and-ailments.sql' })
+  expect(database.prepare('SELECT filename FROM schema_migrations ORDER BY filename').all()).toEqual(migrations)
   expect(database.pragma('foreign_key_check')).toEqual([])
 })
 
-test('an unrelated agent occupying a demo ID causes a complete seed rollback', () => {
+test('a tracked agent identity mismatch causes a complete seed rollback', () => {
   database.prepare('INSERT INTO agents VALUES (?, ?, ?, ?)').run(3, 'Existing agent', 'Custom', 'Active')
+  database.prepare('INSERT INTO demo_fixtures (fixture_key, agent_id, expected_name, expected_model_type) VALUES (?, ?, ?, ?)')
+    .run('turing', 3, 'Turing', 'Relay')
   database.prepare('INSERT INTO ailments VALUES (?, ?, ?)').run(10, 'Existing ailment', 'Original description')
   database.prepare('INSERT INTO agent_ailments VALUES (?, ?)').run(3, 10)
   const records = seedSnapshot()
 
-  expect(() => seedDemoData(database)).toThrow('Cannot seed demo agent ID 3. Expected Turing (Relay), found Existing agent (Custom).')
+  expect(() => seedDemoData(database)).toThrow('Cannot seed demo agent turing. Expected Turing (Relay), found Existing agent (Custom).')
   expect(seedSnapshot()).toEqual(records)
 })
 
-test('an unrelated ailment occupying a demo ID rolls back earlier inserts', () => {
+test('a tracked ailment identity mismatch rolls back earlier inserts', () => {
   database.prepare('INSERT INTO ailments VALUES (?, ?, ?)').run(2, 'Existing ailment', 'Original description')
+  database.prepare('INSERT INTO demo_fixtures (fixture_key, ailment_id, expected_name) VALUES (?, ?, ?)')
+    .run('context-claustrophobia', 2, 'Context-window claustrophobia')
   const records = seedSnapshot()
 
-  expect(() => seedDemoData(database)).toThrow('Cannot seed demo ailment ID 2. Expected Context-window claustrophobia, found Existing ailment.')
+  expect(() => seedDemoData(database)).toThrow('Cannot seed demo ailment context-claustrophobia. Expected Context-window claustrophobia, found Existing ailment.')
   expect(seedSnapshot()).toEqual(records)
 })
 
@@ -78,6 +84,8 @@ test.each([undefined, '', ' \t '])('the fallback database persists records for A
     const modulePath = join(sandbox, 'dist', 'database.js')
     mkdirSync(join(sandbox, 'dist'))
     copyFileSync(join(buildDirectory, 'database.js'), modulePath)
+    copyFileSync(join(buildDirectory, 'scheduling.js'), join(sandbox, 'dist', 'scheduling.js'))
+    copyFileSync(join(buildDirectory, 'demo-identities.js'), join(sandbox, 'dist', 'demo-identities.js'))
     cpSync(new URL('../migrations', import.meta.url), join(sandbox, 'migrations'), { recursive: true })
     const isolated = require(modulePath)
     const expectedPath = join(sandbox, 'data', 'agent-profiles.sqlite')
@@ -141,7 +149,7 @@ test('agent, ailment, and profile lists sort accented names and break collation 
   const expectedOrder = [['3', 'Ann'], ['2', 'Élodie'], ['4', 'elodie'], ['1', 'Zoë']]
   expect([...roster.matchAll(/<h2><a href="\/agents\/(\d+)">([^<]+)<\/a><\/h2>/g)].map((match) => match.slice(1))).toEqual(expectedOrder)
   expect([...catalog.matchAll(/<article id="ailment-(\d+)"><h2>([^<]+)<\/h2>/g)].map((match) => match.slice(1))).toEqual(expectedOrder)
-  expect([...profile.matchAll(/href="\/ailments#ailment-(\d+)">([^<]+)/g)].map((match) => match.slice(1))).toEqual(expectedOrder)
+  expect([...profile.matchAll(/href="\/ailments\?agent=1#ailment-(\d+)">([^<]+)/g)].map((match) => match.slice(1))).toEqual(expectedOrder)
 })
 
 test.each([
@@ -167,7 +175,7 @@ test('profiles link only their own ailments to matching, alphabetically listed c
   expect(profile).toContain('<h1>Ada</h1>')
   expect(profile).toContain('<dd>Atlas</dd>')
   expect(profile).toContain('<dd>In care</dd>')
-  const links = [...profile.matchAll(/href="\/ailments#(ailment-\d+)">([^<]+)/g)]
+  const links = [...profile.matchAll(/href="\/ailments\?agent=1#(ailment-\d+)">([^<]+)/g)]
   expect(links.map((match) => match.slice(1))).toEqual([
     ['ailment-2', 'Context-window claustrophobia'], ['ailment-1', 'Prompt fatigue']
   ])
@@ -179,8 +187,8 @@ test('profiles link only their own ailments to matching, alphabetically listed c
   expect(catalog).toContain('Exhaustion after repeated instructions or revisions.')
 
   const turing = await (await app.request('/agents/3')).text()
-  expect(turing).toContain('href="/ailments#ailment-1"')
-  expect(turing).not.toContain('href="/ailments#ailment-2"')
+  expect(turing).toContain('href="/ailments?agent=3#ailment-1"')
+  expect(turing).not.toContain('href="/ailments?agent=3#ailment-2"')
   const grace = await (await app.request('/agents/2')).text()
   expect(grace).toContain('No ailments are linked to this agent.')
 })

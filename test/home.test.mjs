@@ -17,7 +17,7 @@ test('GET / serves the AgentClinic home page', async () => {
   expect(html).toMatch(/<meta name="viewport" content="width=device-width, initial-scale=1"\s*\/?>/)
   expect(html).toMatch(/<title>AgentClinic<\/title>/)
   expect(html).toMatch(/<head>.*<link rel="stylesheet" href="\/style\.css"\s*\/?>.*<\/head>/s)
-  expect(html).toMatch(/<header>.*<\/header>\s*<main>.*<\/main>\s*<footer>.*<\/footer>/s)
+  expect(html).toMatch(/<header>.*<\/header>\s*<main\b[^>]*>.*<\/main>\s*<footer>.*<\/footer>/s)
 
   const headings = Array.from(html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gi), (match) => match[1])
   expect(headings).toEqual(['AgentClinic is open for business'])

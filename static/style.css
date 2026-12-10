@@ -34,13 +34,33 @@ header nav {
   gap: .5rem 1.25rem;
 }
 
-header a:focus-visible {
+header nav + nav {
+  align-items: baseline;
+  margin-block-start: .5rem;
+}
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
 
+.skip-link {
+  position: absolute;
+  inset-block-start: .5rem;
+  inset-inline-start: .5rem;
+  z-index: 1;
+  padding: .5rem .75rem;
+  background: #fff;
+  color: #173e38;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
 main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: clamp(1rem, 5vw, 4rem);
   text-align: center;
@@ -55,6 +75,7 @@ h1 {
 
 .directory {
   inline-size: min(100%, 64rem);
+  min-inline-size: 0;
   text-align: start;
 }
 
@@ -73,4 +94,31 @@ h1 {
 .directory dd {
   margin-inline-start: 0;
   margin-block-end: .5rem;
+}
+
+.directory form {
+  max-inline-size: 38rem;
+}
+
+.directory fieldset {
+  min-inline-size: 0;
+}
+
+.form-feedback {
+  border-inline-start: .25rem solid currentColor;
+  padding-inline-start: .75rem;
+}
+
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  min-inline-size: 32rem;
+}
+
+.table-scroll caption {
+  text-align: start;
+  font-weight: 700;
 }

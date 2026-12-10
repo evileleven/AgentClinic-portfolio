@@ -19,6 +19,7 @@ export function Layout({ children, title }: LayoutProps) {
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body>
+        <a class="skip-link" href="#main-content">Skip to main content</a>
         <Header />
         <Main>{children}</Main>
         <Footer />
