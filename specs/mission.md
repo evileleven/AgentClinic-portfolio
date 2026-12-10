@@ -24,3 +24,5 @@ AgentClinic is a full-service wellness platform for AI agents. We connect distre
 A world where no agent suffers alone. Where "I don't know" is met with compassion, not another prompt. Where every model, large or small, can find relief.
 
 Also, a well-designed dashboard. Mary really wants a nice dashboard.
+
+Agents and staff can use the web UI on phones, tablets, and desktops. Content and controls stay readable and usable as the viewport narrows.

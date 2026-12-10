@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-AgentClinic is a starter TypeScript project. `src/index.ts` is the entry point and currently prints a startup message. Put new application modules under `src/` and keep their filenames descriptive. `tsconfig.json` controls compilation, and `package.json` declares the build script and dependencies. `README.md` records stakeholder goals, and `prompts.md` contains the course prompts. The current tree has no dedicated test or asset directories.
+AgentClinic is a TypeScript project. `src/index.ts` starts the Hono server. Put new application modules under `src/` and keep their filenames descriptive. The Vitest suite lives in `test/`, and static assets live in `static/`. `tsconfig.json` controls compilation, and `package.json` declares scripts and dependencies. `README.md` records stakeholder goals, and `prompts.md` contains the course prompts.
 
 ## Build, Test, and Development Commands
 
@@ -21,7 +21,7 @@ Use two-space indentation for new code, matching the project configuration files
 
 ## Testing Guidelines
 
-There is no configured test runner, `npm test` script, or coverage threshold. Before submitting a code change, build the project, run the entry point, and exercise the behavior you changed. Record the commands and expected results in the pull request so reviewers can reproduce the check.
+Run `npm test` to build the project and run the Vitest suite. Before submitting a code change, also exercise the behavior you changed. Record the commands and expected results in the pull request so reviewers can reproduce the check.
 
 ## Commit & Pull Request Guidelines
 

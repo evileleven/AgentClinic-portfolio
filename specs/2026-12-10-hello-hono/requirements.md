@@ -13,5 +13,7 @@ Hello Hono is Phase 1 of `specs/roadmap.md`. It gives AgentClinic a runnable Typ
 
 - Compose the home page with a shared Hono JSX layout that imports each subcomponent from its own file. Define `Header` in `src/header.tsx`, `Main` in `src/main.tsx`, and `Footer` in `src/footer.tsx`.
 - Load a plain CSS file on the server, serve it at `/style.css`, and link it in the document head.
+- Use the shared viewport declaration and a responsive layout. The heading must wrap when needed, and the header, main content, and footer must remain accessible without page-wide horizontal scrolling.
+- Validate `GET /` and `GET /style.css` with Vitest through `npm test`.
 
 Database setup and additional application pages are outside this phase.

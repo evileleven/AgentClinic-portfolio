@@ -2,6 +2,10 @@
 
 Phases are intentionally small — each one is a shippable slice of work, independently reviewable and testable.
 
+Run `npm test` before merging each phase to build the project and run the Vitest suite.
+
+Design every UI phase for mobile, tablet, and desktop. Check new and changed pages at narrow, medium, and wide viewport sizes before merging.
+
 ---
 
 ## Phase 1 — Hello Hono (Complete)
@@ -44,7 +48,7 @@ Phases are intentionally small — each one is a shippable slice of work, indepe
 - Mary's dashboard is now real
 
 ## Phase 9 — Polish & Accessibility
-- Responsive layout for Steve's modern-browser requirement
+- Audit and refine existing responsive layouts across modern browsers
 - Semantic HTML audit
 - Keyboard navigation and focus styles
 

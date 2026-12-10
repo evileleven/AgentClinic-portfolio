@@ -10,10 +10,11 @@
 6. Confirm startup and the HTTP request produce no unexpected errors in the server output.
 7. Confirm the home page contains header, main, and footer landmarks and links `/style.css` in the document head. Request the stylesheet and confirm HTTP 200 and a `text/css` content type.
 8. Confirm `src/layout.tsx` imports `Header`, `Main`, and `Footer` from their own files (`src/header.tsx`, `src/main.tsx`, and `src/footer.tsx`).
+9. In a browser, check the home page at 320 × 568, 768 × 1024, and 1440 × 900 CSS pixels. Confirm the heading wraps as needed, the header link and footer remain reachable, and there is no page-wide horizontal scrolling. Allow vertical scrolling when the content exceeds the viewport height.
 
 ## Automated Check
 
-Run `npm test` to build the project and check both responses using Node.js built-in test tooling. Verify the page status, HTML content type, document language, title, exact `<h1>` text, and layout landmarks. Verify that the linked stylesheet is served as CSS.
+Run `npm test` to build the project and check both responses with Vitest. Verify the page status, HTML content type, document language, title, exact `<h1>` text, and layout landmarks. Verify that the linked stylesheet is served as CSS.
 
 ## Merge Criteria
 

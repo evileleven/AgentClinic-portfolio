@@ -26,9 +26,13 @@ AgentClinic is a server-side TypeScript application. All rendering happens on th
 - **SQLite** (via `better-sqlite3`) for local development and early production — simple, embedded, no infrastructure
 - Migrations via plain SQL files; no ORM to start
 
+## Responsive Layouts
+
+Use the shared viewport declaration and mobile-first plain CSS. Prefer fluid spacing, wrapping text and controls, and flexible layouts. Add breakpoints where content needs them. Avoid page-wide horizontal scrolling.
+
 ## Testing
 
-- **Vitest** — fast, TypeScript-native, compatible with the rest of the stack
+- Use **Vitest** for automated validation before merging. Run `npm test` to compile the TypeScript project and run the full suite once with `vitest run`.
 
 ## Tooling
 

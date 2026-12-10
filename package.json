@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
-    "test": "npm run build && node --test test/home.test.cjs"
+    "test": "npm run build && vitest run"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -15,7 +15,8 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.12.0"
