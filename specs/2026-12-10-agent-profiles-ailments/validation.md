@@ -27,3 +27,22 @@ Use disposable SQLite databases so tests do not modify local demo data.
 - Fresh database migrations, repeatable seeding, and database consistency checks pass.
 - The complete browsing flow and all available manual checks pass, with no Hello Hono regressions.
 - Record automated results and manual results separately. Mark unavailable browser checks as pending and give the reason.
+
+## Validation results
+
+### Automated and functional
+
+- `npm test` passed the TypeScript build and all nine Vitest tests.
+- On a fresh file database, two migration runs and two seed runs produced three agents, two ailments, and three associations without duplicates.
+- The compiled server returned HTTP 200 for the home page, the agent list, both visited profiles, the ailment catalog, and both stylesheets. HTML and CSS content types matched their responses.
+
+### Browser checks
+
+These checks used headless browsers with scripted navigation and keyboard input.
+
+| Browser | Result |
+| --- | --- |
+| Chrome 158.0.8127.108 | Browsing flow, empty profile state, responsive layout, keyboard order, and visible focus passed at 320, 768, and 1440 px. |
+| Edge 158.0.4370.61 | Rendered pages, links, and responsive layout passed at 320, 768, and 1440 px. Keyboard order and visible focus passed at 320 px. |
+| Firefox | Pending. No Firefox installation was found in the Windows environment. |
+| Safari | Pending. Safari was unavailable in the Windows environment. |

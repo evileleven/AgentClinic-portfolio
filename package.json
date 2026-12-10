@@ -5,14 +5,19 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx src/index.ts",
+    "db:migrate": "tsx src/manage-database.ts",
+    "db:seed": "tsx src/manage-database.ts --seed",
     "build": "tsc",
     "test": "npm run build && vitest run"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@picocss/pico": "^2.1.1",
+    "better-sqlite3": "^13.2.0",
     "hono": "^5.0.1"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
     "typescript": "^5.5.3",

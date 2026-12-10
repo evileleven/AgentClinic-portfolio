@@ -22,8 +22,21 @@ footer {
 }
 
 header a {
+  --pico-text-decoration: underline;
   color: inherit;
   font-weight: 700;
+}
+
+header nav {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+
+header a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 main {
@@ -38,4 +51,26 @@ h1 {
   max-inline-size: 24ch;
   font-size: clamp(1.75rem, 1rem + 4vw, 4rem);
   line-height: 1.15;
+}
+
+.directory {
+  inline-size: min(100%, 64rem);
+  text-align: start;
+}
+
+.directory h1 {
+  margin-block-end: 1.5rem;
+}
+
+.directory article + article {
+  margin-block-start: 1rem;
+}
+
+.directory dt {
+  font-weight: 700;
+}
+
+.directory dd {
+  margin-inline-start: 0;
+  margin-block-end: .5rem;
 }
