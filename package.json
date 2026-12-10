@@ -4,11 +4,21 @@
   "description": "",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc"
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "test": "npm run build && node --test test/home.test.cjs"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.1"
+  },
   "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
     "typescript": "^5.5.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "private": true
 }
