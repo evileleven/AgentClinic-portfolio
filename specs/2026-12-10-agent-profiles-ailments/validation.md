@@ -46,3 +46,16 @@ These checks used headless browsers with scripted navigation and keyboard input.
 | Edge 158.0.4370.61 | Rendered pages, links, and responsive layout passed at 320, 768, and 1440 px. Keyboard order and visible focus passed at 320 px. |
 | Firefox | Pending. No Firefox installation was found in the Windows environment. |
 | Safari | Pending. Safari was unavailable in the Windows environment. |
+
+### Review fixes — 2026-12-10
+
+- `npm test` rebuilt the app and passed all 22 tests across three Vitest files. Regression coverage verifies initial and repeat seeding, full rollback on agent or ailment ID collisions, the default database path for unset and blank overrides, page titles on successful and 404 responses, and English alphabetical ordering for Ann, Élodie, and Zoë.
+- `npm run build`, `npm exec -- tsc --noEmit`, and `git diff --check` passed.
+- Browser checks were not repeated for these fixes. The Chrome and Edge results above apply to the earlier implementation. Firefox and Safari remain pending.
+
+### Final regression checks — 2026-12-10
+
+- All 22 tests passed. The fallback database persisted seeded agents and their ailment links after closing and reopening for unset, empty, and whitespace-only overrides. Each case used an isolated temporary database and restored the environment afterward.
+- The sorting regression passed for the agent roster, ailment catalog, and profile links. It checks accented names and ascending IDs for names that compare equal, with unordered SQLite scans reversed to exercise the tie-breaker.
+- `npm run build`, `npm exec -- tsc --noEmit`, and `git diff --check` passed. `git check-ignore` confirmed local database files, build output, dependencies, `.mvp-cache/`, and local `.env` files are ignored. `.env.example`, migrations, and seed source remain trackable.
+- Ready for manual browser validation. Browser checks were not rerun in this pass.

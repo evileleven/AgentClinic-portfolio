@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Hono, type Context } from 'hono'
 import type { Child } from 'hono/jsx'
-import { openDatabase, type ClinicDatabase } from './database'
+import type { ClinicDatabase } from './database'
 import { Layout } from './layout'
 
 type Agent = { id: number; name: string; model_type: string; status: string }
@@ -10,21 +10,29 @@ type Ailment = { id: number; name: string; description: string }
 
 const stylesheet = readFileSync(join(__dirname, '../static/style.css'), 'utf8')
 const picoStylesheet = readFileSync(require.resolve('@picocss/pico/css/pico.min.css'), 'utf8')
+const nameCollator = new Intl.Collator('en', { sensitivity: 'base' })
 
-function page(context: Context, content: Child, status: 200 | 404 = 200) {
-  return context.html(`<!doctype html>${<Layout>{content}</Layout>}`, status)
+function compareNames(left: { id: number; name: string }, right: { id: number; name: string }) {
+  return nameCollator.compare(left.name, right.name) || left.id - right.id
+}
+
+function page(context: Context, title: string, content: Child, status: 200 | 404 = 200) {
+  return context.html(`<!doctype html>${<Layout title={title}>{content}</Layout>}`, status)
 }
 
 export function createApp(database: ClinicDatabase) {
   const app = new Hono()
 
-  app.get('/', (context) => page(context, <h1>AgentClinic is open for business</h1>))
+  app.get('/', (context) => page(context, 'AgentClinic', <h1>AgentClinic is open for business</h1>))
+  app.notFound((context) => page(context, 'Page not found | AgentClinic', <div class="directory">
+    <h1>Page not found</h1><a href="/">Back to home</a>
+  </div>, 404))
   app.get('/style.css', (context) => context.body(stylesheet, 200, { 'Content-Type': 'text/css; charset=UTF-8' }))
   app.get('/pico.css', (context) => context.body(picoStylesheet, 200, { 'Content-Type': 'text/css; charset=UTF-8' }))
 
   app.get('/agents', (context) => {
-    const agents = database.prepare('SELECT * FROM agents ORDER BY name COLLATE NOCASE, id').all() as Agent[]
-    return page(context, <div class="directory">
+    const agents = database.prepare<[], Agent>('SELECT * FROM agents').all().sort(compareNames)
+    return page(context, 'Agents | AgentClinic', <div class="directory">
       <h1>Agents</h1>
       {agents.length ? agents.map((agent) => <article key={agent.id}>
         <h2><a href={`/agents/${agent.id}`}>{agent.name}</a></h2>
@@ -39,14 +47,14 @@ export function createApp(database: ClinicDatabase) {
     const agent = /^[1-9]\d*$/.test(rawId) && Number.isSafeInteger(id)
       ? database.prepare('SELECT * FROM agents WHERE id = ?').get(id) as Agent | undefined
       : undefined
-    if (!agent) return page(context, <div class="directory">
+    if (!agent) return page(context, 'Agent not found | AgentClinic', <div class="directory">
       <h1>Agent not found</h1><a href="/agents">Back to agents</a>
     </div>, 404)
 
-    const ailments = database.prepare(`SELECT ailments.* FROM ailments
+    const ailments = database.prepare<[number], Ailment>(`SELECT ailments.* FROM ailments
       JOIN agent_ailments ON agent_ailments.ailment_id = ailments.id
-      WHERE agent_ailments.agent_id = ? ORDER BY name COLLATE NOCASE, ailments.id`).all(agent.id) as Ailment[]
-    return page(context, <div class="directory">
+      WHERE agent_ailments.agent_id = ?`).all(agent.id).sort(compareNames)
+    return page(context, `${agent.name} | AgentClinic`, <div class="directory">
       <h1>{agent.name}</h1>
       <dl><dt>Model type</dt><dd>{agent.model_type}</dd><dt>Current status</dt><dd>{agent.status}</dd></dl>
       <h2>Presenting complaints</h2>
@@ -58,8 +66,8 @@ export function createApp(database: ClinicDatabase) {
   })
 
   app.get('/ailments', (context) => {
-    const ailments = database.prepare('SELECT * FROM ailments ORDER BY name COLLATE NOCASE, id').all() as Ailment[]
-    return page(context, <div class="directory">
+    const ailments = database.prepare<[], Ailment>('SELECT * FROM ailments').all().sort(compareNames)
+    return page(context, 'Ailments | AgentClinic', <div class="directory">
       <h1>Ailments</h1>
       {ailments.length ? ailments.map((ailment) => <article key={ailment.id} id={`ailment-${ailment.id}`}>
         <h2>{ailment.name}</h2><p>{ailment.description}</p>
