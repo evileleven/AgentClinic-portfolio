@@ -10,7 +10,7 @@ AgentClinic is a server-side TypeScript application. All rendering happens on th
 | Runtime | Node.js | Stable, well-supported, vast ecosystem |
 | Server framework | **Hono** | Lightweight, TypeScript-first, fast, excellent DX; routes and middleware feel natural |
 | Templating | Hono JSX (server-side) | JSX without React overhead; components are just functions |
-| CSS | Plain CSS + CSS custom properties | No build step required; Steve gets a modern, attractive result |
+| CSS | Pico CSS + project CSS custom properties | Base styles for semantic HTML without a CSS build step |
 
 ## Recommended: Hono
 
@@ -28,7 +28,9 @@ AgentClinic is a server-side TypeScript application. All rendering happens on th
 
 ## Responsive Layouts
 
-Use the shared viewport declaration and mobile-first plain CSS. Prefer fluid spacing, wrapping text and controls, and flexible layouts. Add breakpoints where content needs them. Avoid page-wide horizontal scrolling.
+Use Pico CSS with semantic Hono JSX. Install `@picocss/pico` as a runtime dependency, serve its prebuilt stylesheet locally, and link it before the project stylesheet in the shared layout.
+
+Use the shared viewport declaration and mobile-first project CSS for overrides. Prefer fluid spacing, wrapping text and controls, and flexible layouts. Add breakpoints where content needs them. Avoid page-wide horizontal scrolling.
 
 ## Testing
 
