@@ -1,0 +1,17 @@
+# Course attribution and contribution matrix
+
+AgentClinic follows DeepLearning.AI's **Spec-Driven Development with Coding Agents**, created with JetBrains and taught by Paul Everitt. The course supplied the AgentClinic premise, scaffold and specification workflow. This repository used Codex for implementation and review under human direction. [Official course](https://www.deeplearning.ai/courses/spec-driven-development-with-coding-agents) · [Companion repository](https://github.com/https-deeplearning-ai/sc-spec-driven-development-files)
+
+| Component | Origin | Work in this repository and evidence | Redistribution status |
+| --- | --- | --- | --- |
+| Premise, name, roles and staged product concept | Course inspiration | The course snapshots use AgentClinic and the same broad clinic workflows. | Course attribution retained. Rights to publish course expression remain unresolved. |
+| `prompts.md` | Direct reuse | Matches the Video 05 prompt file after newline normalization. | No grant verified. |
+| Initial TypeScript entry point, package manifest and compiler configuration | Course scaffold | At `dd9eae2`, these files match lesson snapshots after newline normalization. The current versions contain subsequent implementation and tooling changes. | Initial material remains in history. No grant verified. |
+| Mission, tech stack and roadmap | Adapted course documents | Substantial textual overlap with lesson constitutions. Local changes include responsive and Vitest requirements, Pico CSS and phase consolidation. See `c8445bb`, `ba34671` and `02590d8`. | No grant verified for copied or adapted expression. |
+| Dated feature specs | Course-inspired process with local decisions | Local requirements, plans and validation records document approved scope and review gates. Similar course examples exist. Full textual provenance has not been established. | Review before public distribution. |
+| Current routes, layout and SQLite implementation | Course-inspired functionality with local implementation and adaptation | The local history records the Hono home page, migration and seed layer, role navigation and staff workflows. Broad functionality overlaps later course snapshots. File-by-file originality was not established. See `0e8e15b`, `aac048c` and `bea596a`. | Mixed provenance. Review source similarities before publication. |
+| Stable fixture keys, loopback binding, contextual navigation, field errors and overlap regressions | Local engineering contributions | Review findings were reproduced and corrected. Migration 005, server binding tests and distinct-slot race tests provide concrete evidence. See `bea596a`. | Local contribution evidence supports these changes. Underlying project rights remain unresolved. |
+| Screenshots and runtime tooling | Local captures and third-party packages | Screenshots show the implemented app with fictional data. Dependencies retain their own licences. | See the [licence review](licence-review.md) before public distribution. |
+| LLM-assisted workflows | Future independent extensions | No runtime assistant, tool-calling pipeline or agent evaluation system is implemented in the MVP. | No implementation to distribute. |
+
+Comparison used the local upstream checkout at `4a9c2ac`, current files and the initial commit. Content matches and history support the classifications above. Similarity and absence of an exact match cannot establish authorship by themselves.
