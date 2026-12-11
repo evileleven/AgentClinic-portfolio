@@ -69,3 +69,19 @@ The build, standalone type check, full test suite, fresh and upgrade migrations,
 | Safari | Not tested | Unperformed. |
 
 The documented headless checks do not satisfy the manual Chrome and Edge merge criteria.
+
+## Headed browser acceptance — 2026-12-11
+
+Playwright drove the installed Windows browsers in headed mode. Windows executable metadata and the browser runtimes independently reported Chrome `158.0.8127.108` and Edge `158.0.4370.61`. Each browser used a separately seeded in-memory SQLite database.
+
+| Check | Chrome | Edge | Evidence |
+| --- | --- | --- | --- |
+| Booking, confirmation details, staff cancellation, and restored availability | Pass | Pass | Confirmation and cancellation screenshots |
+| Profile → ailment → therapy, with agent context retained | Pass | Pass | Picker displayed Ada and submitted the selected agent ID |
+| Responsive layout at 320, 768, and 1440 px | Pass | Pass | Booking, staff table, and editor screenshots. Visibility and overflow assertions passed. |
+| Tab, Shift+Tab, visible focus, skip navigation, and keyboard booking | Pass | Pass | Focus screenshots and confirmed booking after keyboard submission |
+| Unmapped ailment and recovery for the same agent | Pass | Pass | Empty-state screenshots and verified recovery link |
+| Invalid staff submission and preservation of valid values | Pass | Pass | HTTP 400, field-linked feedback, and retained model value |
+| Stale slot in a second tab | Pass | Pass | HTTP 409 and exactly one confirmed booking for the slot |
+
+The first run sampled before keyboard-triggered navigation finished. After adding an explicit navigation wait, the full rerun passed in both browsers. Local evidence is in the ignored `dist/browser-acceptance/` directory. These are headed automated results. Human visual review and the required human-performed Chrome and Edge walkthroughs remain pending. Firefox and Safari were not run.
